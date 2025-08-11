@@ -6,6 +6,7 @@ class Player(CircleShape):
     def __init__(self, x, y):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
+        self.shoot_timer = 0
 
     # in the player class
     def triangle(self):
@@ -35,12 +36,24 @@ class Player(CircleShape):
         if keys[pygame.K_SPACE]:
             self.shoot()
         
+        # Decrease the shoot timer
+        if self.shoot_timer > 0:
+            self.shoot_timer -= dt
+        
     def move(self, dt):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
         self.position += forward * PLAYER_SPEED * dt
     
     def shoot(self):
+        # Prevent shooting if cooldown timer is active
+        if self.shoot_timer > 0:
+            return
+            
+        # Create the shot
         new_shot = shot(self.position.x, self.position.y, SHOT_RADIUS)
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
         new_shot.velocity = forward * PLAYER_SHOOT_SPEED
+        
+        # Set the cooldown timer
+        self.shoot_timer = PLAYER_SHOOT_COOLDOWN
 
